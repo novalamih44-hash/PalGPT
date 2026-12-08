@@ -13,6 +13,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Dump project structure
+        run: |
+          echo "=== ROOT FILES ==="
+          ls -la
+          echo ""
+          echo "=== FILE TREE (depth 3) ==="
+          find . -maxdepth 3 -not -path './.git/*' | sort
+          echo ""
+          echo "=== gradle-wrapper.properties ==="
+          cat gradle/wrapper/gradle-wrapper.properties 2>/dev/null || echo "TIDAK ADA"
+          echo ""
+          echo "=== settings.gradle.kts ==="
+          cat settings.gradle.kts 2>/dev/null || echo "TIDAK ADA"
+          echo ""
+          echo "=== build.gradle.kts (root) ==="
+          cat build.gradle.kts 2>/dev/null || echo "TIDAK ADA"
+          echo ""
+          echo "=== app/build.gradle.kts ==="
+          cat app/build.gradle.kts 2>/dev/null || echo "TIDAK ADA"
+          echo ""
+          echo "=== gradle.properties ==="
+          cat gradle.properties 2>/dev/null || echo "TIDAK ADA"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -22,15 +45,27 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: "8.7"
 
+      - name: Verify Gradle and Java
+        run: |
+          java -version
+          gradle --version
+
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace --info
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: palgpt-apk
