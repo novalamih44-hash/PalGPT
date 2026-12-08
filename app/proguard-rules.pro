@@ -1,0 +1,8 @@
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class kotlin.Metadata { *; }
+-keep class kotlin.coroutines.Continuation { *; }
+-keep class androidx.compose.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-keep class com.palgpt.app.** { *; }
